@@ -1,4 +1,5 @@
 #include "MiscBehavior.h"
+#include "2s2h/Network/Archipelago/Archipelago.h"
 
 extern "C" {
 #include <variables.h>
@@ -71,6 +72,12 @@ void Rando::MiscBehavior::AfterEndOfCycleSave() {
     gSaveContext.save.saveInfo.inventory.items[SLOT_TRADE_COUPLE] =
         saveContextCopy.save.saveInfo.inventory.items[SLOT_TRADE_COUPLE];
 
+    // For Archipelago saves, preserve ArchiSaveInfo data across cycle resets
+    // This includes receivedItemCount, checkedLocations, and connection info
+    if (IS_ARCHI) {
+        gSaveContext.save.shipSaveInfo.rando.archipelago = saveContextCopy.save.shipSaveInfo.rando.archipelago;
+    }
+
     // Unset any flags used for checks, whether or not they get the item or junk is determined on our end instead.
     for (auto& [randoCheckId, randoStaticCheck] : Rando::StaticData::Checks) {
         RANDO_SAVE_CHECKS[randoCheckId].cycleObtained = false;
@@ -113,6 +120,8 @@ void Rando::MiscBehavior::AfterEndOfCycleSave() {
                     ~(1 << (randoStaticCheck.flag & 0x1F));
                 gSaveContext.cycleSceneFlags[randoStaticCheck.sceneId].collectible &=
                     ~(1 << (randoStaticCheck.flag & 0x1F));
+                break;
+            default: // Only the cycle-scoped flag types get cleared here.
                 break;
         }
     }

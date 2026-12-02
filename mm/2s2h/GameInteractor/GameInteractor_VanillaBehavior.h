@@ -154,7 +154,7 @@ typedef enum {
 
     // #### `result`
     // ```c
-    // CHECK_WEEKEVENTREG(WEEKEVENTREG_73_80) && !CHECK_QUEST_ITEM(QUEST_BOMBERS_NOTEBOOK)
+    // CHECK_WEEKEVENTREG(WEEKEVENTREG_ENTERED_BOMBERS_CODE) && !CHECK_QUEST_ITEM(QUEST_BOMBERS_NOTEBOOK)
     // ```
     // #### `args`
     // - `*EnBomBowlMan` (unused)
@@ -349,6 +349,14 @@ typedef enum {
     // #### `args`
     // - `*EnGinkoMan`
     VB_CONTINUE_BANKER_DIALOGUE,
+
+    // #### `result`
+    // ```c
+    // gSaveContext.save.saveInfo.inventory.items[i + SLOT_BOTTLE_1] == ITEM_HOT_SPRING_WATER
+    // ```
+    // #### `args`
+    // - `s16` (bottle slot index, `BOTTLE_FIRST`..`BOTTLE_MAX - 1`)
+    VB_COOL_HOT_WATER,
 
     // #### `result`
     // ```c
@@ -557,13 +565,15 @@ typedef enum {
     // - `s16` (file index)
     VB_DRAW_FILE_SELECT_SMALL_EXTRA_INFO_BOX,
 
+    // Check if file can be loaded when confirming file selection.
+    // Return false to prevent loading the file.
     // #### `result`
     // ```c
-    // true
+    // true (allow loading)
     // ```
     // #### `args`
-    // - `*FileSelectState`
-    VB_FILE_SELECT_ROTATE_TO_NAME_ENTRY,
+    // - `s16` (file index)
+    VB_FILE_SELECT_CONFIRM_FILE,
 
     // #### `result`
     // ```c
@@ -624,6 +634,17 @@ typedef enum {
     // #### `args`
     // - None
     VB_DRAW_OCARINA_STAFF,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // Whether a pause page draws its 15 sections. A handler that draws the page itself sets this to false.
+    // #### `args`
+    // - `**Gfx` (`&gfx`)
+    // - `*Vtx` (the sections' vertices)
+    // - `*TexturePtr` (the sections' textures)
+    VB_DRAW_PAUSE_PAGE_SECTIONS,
 
     // #### `result`
     // ```c
@@ -725,6 +746,14 @@ typedef enum {
 
     // #### `result`
     // ```c
+    // gSaveContext.minigameScore < 20
+    // ```
+    // #### `args`
+    // - None
+    VB_FAIL_FISHERMAN_JUMPING_GAME,
+
+    // #### `result`
+    // ```c
     // (gSaveContext.save.saveInfo.inventory.items[SLOT_OCARINA] == ITEM_NONE) && (play->envCtx.sceneTimeSpeed != 0)
     // ```
     // #### `args`
@@ -739,6 +768,22 @@ typedef enum {
     // #### `args`
     // - None
     VB_FD_ALWAYS_WIELD_SWORD,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*FileSelectState`
+    VB_FILE_SELECT_ROTATE_TO_NAME_ENTRY,
+
+    // #### `result`
+    // ```c
+    // this->myPotIndex == 4
+    // ```
+    // #### `args`
+    // - None
+    VB_FIND_ROCK_SIRLOIN,
 
     // #### `result`
     // ```c
@@ -806,6 +851,7 @@ typedef enum {
     // #### `args`
     // - `EquipSlot`
     // - `*ItemId`
+    // - `bool` (isDpad)
     VB_GET_ITEM_ON_BUTTON,
 
     // #### `result`
@@ -1210,6 +1256,24 @@ typedef enum {
 
     // #### `result`
     // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*f32`
+    // TODO: Convert to event
+    VB_HOOKSHOT_SET_SPEED,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*ArmsHook`
+    // TODO: Convert to event
+    VB_HOOKSHOT_SHOOT,
+
+    // #### `result`
+    // ```c
     // (!DynaPolyActor_IsPlayerAbove((DynaPolyActor*)this->actor.child) &&
     //  (player->actor.bgCheckFlags & BGCHECKFLAG_GROUND)) ||
     // (gSaveContext.timerCurTimes[TIMER_ID_MINIGAME_2] <= SECONDS_TO_TIMER(0)) ||
@@ -1293,6 +1357,22 @@ typedef enum {
     // - `*s32`
     // - `*bool`
     VB_JS_OVERRIDE_MASK_CHECK,
+
+    // #### `result`
+    // ```c
+    // gSaveContext.timerCurTimes[TIMER_ID_MINIGAME_2] == SECONDS_TO_TIMER(0)
+    // ```
+    // #### `args`
+    // - None
+    VB_JUMPING_GAME_END,
+
+    // #### `result`
+    // ```c
+    // this->unk_2FC > 100
+    // ```
+    // #### `args`
+    // - `s32` (torch burn time)
+    VB_JUMPING_GAME_TORCH_RUN_OUT,
 
     // #### `result`
     // ```c
@@ -1405,7 +1485,8 @@ typedef enum {
 
     // #### `result`
     // ```c
-    // WaterBox_GetSurface1(play, &play->colCtx, sp4C.x, sp4C.z, &sp44, &waterBox) && ((sp44 - sp48) > 50.0f)
+    // BgCheck_GetWaterSurfaceNoBgIdAlt(play, &play->colCtx, sp4C.x, sp4C.z, &sp44, &waterBox) &&
+    // ((sp44 - sp48) > 50.0f)
     // ```
     // #### `args`
     // - None
@@ -1452,6 +1533,15 @@ typedef enum {
     // - None
     VB_MAGIC_SPIN_ATTACK_CHECK_FORM,
 
+    // Whether the mayoral meeting has broken up for the night of the Final Day.
+    // #### `result`
+    // ```c
+    // (gSaveContext.save.day == 3) && gSaveContext.save.isNight
+    // ```
+    // #### `args`
+    // - None
+    VB_MAYOR_MEETING_END_ON_FINAL_NIGHT,
+
     // #### `result`
     // ```c
     // CHECK_QUEST_ITEM(QUEST_REMAINS_ODOLWA) && CHECK_QUEST_ITEM(QUEST_REMAINS_GOHT) &&
@@ -1460,6 +1550,14 @@ typedef enum {
     // #### `args`
     // - None
     VB_MEET_MOON_REQUIREMENTS,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*f32` (height)
+    VB_MODIFY_CAMERA_FOCAL_HEIGHT,
 
     // #### `result`
     // ```c
@@ -1542,6 +1640,15 @@ typedef enum {
     // #### `args`
     // - `*EnKakasi`
     VB_NEED_SCARECROW_SONG,
+
+    // #### `result`
+    // ```c
+    // (player->stateFlags3 & PLAYER_STATE3_1) || !(player->actor.scale.y >= 0.0f) ||
+    // (player->stateFlags1 & PLAYER_STATE1_DEAD) || play->soaringCsOrSoTCsPlaying
+    // ```
+    // #### `args`
+    // - None
+    VB_NOT_ADJUST_PLAYER_LEGS,
 
     // #### `result`
     // ```c
@@ -2104,6 +2211,15 @@ typedef enum {
 
     // #### `result`
     // ```c
+    // false
+    // ```
+    // #### `args`
+    // - `*s32` (spawn time)
+    // - `s32` (index)
+    VB_SET_ALIEN_SPEED,
+
+    // #### `result`
+    // ```c
     // true
     // ```
     // #### `args`
@@ -2290,7 +2406,7 @@ typedef enum {
     // true
     // ```
     // #### `args`
-    // - `*s32` (which boss remains to return, see `func_808B849C`)
+    // - `*s32` (which boss remains to return, see `DoorWarp1_GetRemains`)
     VB_SPAWN_BOSS_REMAINS,
 
     // #### `result`
@@ -2555,6 +2671,14 @@ typedef enum {
     // #### `args`
     // - `*f32` (speed)
     VB_ZTARGET_SPEED_CHECK,
+
+    // #### `result`
+    // ```c
+    // this->unk152 > 0
+    // ```
+    // #### `args`
+    // - `*EnItem00`
+    VB_UPDATE_ITEM00
 } GIVanillaBehavior;
 
 #endif

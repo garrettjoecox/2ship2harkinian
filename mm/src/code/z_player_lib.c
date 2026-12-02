@@ -377,13 +377,13 @@ void func_80122F28(Player* player) {
     }
 }
 
-bool func_80122F9C(PlayState* play) {
+bool Player_IsBackJumping(PlayState* play) {
     Player* player = GET_PLAYER(play);
 
     return (player->stateFlags2 & PLAYER_STATE2_80000) && (player->av1.actionVar1 == 2);
 }
 
-bool func_80122FCC(PlayState* play) {
+bool Player_IsSideJumping(PlayState* play) {
     Player* player = GET_PLAYER(play);
 
     return (player->stateFlags2 & PLAYER_STATE2_80000) &&
@@ -780,7 +780,7 @@ ItemId Player_Dpad_GetItemOnButton(PlayState* play, Player* player, DpadEquipSlo
     }
 
     ItemId item = DPAD_BTN_ITEM(slot);
-    GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item);
+    GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item, true);
     return item;
 }
 // #endregion
@@ -793,7 +793,7 @@ ItemId Player_GetItemOnButton(PlayState* play, Player* player, EquipSlot slot) {
     if (slot == EQUIP_SLOT_B) {
         ItemId item = Inventory_GetBtnBItem(play);
 
-        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item);
+        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item, false);
 
         if (item >= ITEM_FD) {
             return item;
@@ -819,20 +819,20 @@ ItemId Player_GetItemOnButton(PlayState* play, Player* player, EquipSlot slot) {
 
     if (slot == EQUIP_SLOT_C_LEFT) {
         ItemId item = C_BTN_ITEM(EQUIP_SLOT_C_LEFT);
-        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item);
+        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item, false);
         return item;
     }
 
     if (slot == EQUIP_SLOT_C_DOWN) {
         ItemId item = C_BTN_ITEM(EQUIP_SLOT_C_DOWN);
-        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item);
+        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item, false);
         return item;
     }
 
     // EQUIP_SLOT_C_RIGHT
     {
         ItemId item = C_BTN_ITEM(EQUIP_SLOT_C_RIGHT);
-        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item);
+        GameInteractor_Should(VB_GET_ITEM_ON_BUTTON, item, slot, &item, false);
         return item;
     }
 }
@@ -2170,8 +2170,9 @@ void Player_AdjustSingleLeg(PlayState* play, Player* player, SkelAnime* skelAnim
     f32 sp70;
     f32 sp7C;
 
-    if ((player->stateFlags3 & PLAYER_STATE3_1) || !(player->actor.scale.y >= 0.0f) ||
-        (player->stateFlags1 & PLAYER_STATE1_DEAD) || play->soaringCsOrSoTCsPlaying) {
+    if (GameInteractor_Should(VB_NOT_ADJUST_PLAYER_LEGS,
+                              (player->stateFlags3 & PLAYER_STATE3_1) || !(player->actor.scale.y >= 0.0f) ||
+                                  (player->stateFlags1 & PLAYER_STATE1_DEAD) || play->soaringCsOrSoTCsPlaying)) {
         return;
     }
 

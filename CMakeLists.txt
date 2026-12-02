@@ -5,14 +5,14 @@ set(CMAKE_CXX_STANDARD 20 CACHE STRING "The C++ standard to use")
 
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum OS X deployment version")
 set(GAME_STR "MM")
-project(2s2h VERSION 5.0.1 LANGUAGES C CXX)
+project(2s2h VERSION 0.12.0 LANGUAGES C CXX)
 include(CMake/2ship-cvars.cmake)
 include(CMake/lus-cvars.cmake)
 set(SPDLOG_LEVEL_TRACE 0)
 set(SPDLOG_LEVEL_OFF 6)
 set(SPDLOG_MIN_CUTOFF SPDLOG_LEVEL_TRACE CACHE STRING "cutoff at trace")
-set(PROJECT_BUILD_NAME "Battler Bravo" CACHE STRING "" FORCE)
-set(PROJECT_TEAM "github.com/harbourmasters" CACHE STRING "" FORCE)
+set(PROJECT_BUILD_NAME "Archi Alpha" CACHE STRING "" FORCE)
+set(PROJECT_TEAM "github.com/2ship2harkinian" CACHE STRING "" FORCE)
 
 execute_process(
     COMMAND git branch --show-current
@@ -79,12 +79,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     endif()
 endif()
 
-if (CMAKE_SYSTEM_NAME MATCHES "Windows|Linux")
-    if(NOT DEFINED BUILD_CROWD_CONTROL)
-        set(BUILD_CROWD_CONTROL OFF)
-    endif()
-endif()
-
 # Enable the Gfx debugger in LUS to use libgfxd from ZAPDTR
 set(GFX_DEBUG_DISASSEMBLER ON)
 
@@ -126,7 +120,13 @@ elseif ("${CMAKE_VS_PLATFORM_NAME}" STREQUAL "x64")
 endif()
 
 vcpkg_bootstrap()
-vcpkg_install_packages(zlib bzip2 libzip libpng sdl2 sdl2-net glew glfw3 nlohmann-json tinyxml2 spdlog libogg libvorbis opus opusfile)
+vcpkg_install_packages(
+    zlib bzip2 libzip libpng
+    sdl2 sdl2-net glew glfw3
+    nlohmann-json tinyxml2 spdlog
+    libogg libvorbis opus opusfile
+    openssl
+)
 endif()
 
 ################################################################################
@@ -206,6 +206,28 @@ endif()
 
 add_subdirectory(ZAPDTR/ZAPD ${CMAKE_BINARY_DIR}/ZAPD)
 add_subdirectory(OTRExporter)
+
+function(ship_quiet_vendored_warnings target)
+    if (NOT TARGET ${target})
+        message(STATUS "ship_quiet_vendored_warnings: no target '${target}', skipping")
+        return()
+    endif()
+    set(_common -Wno-missing-braces -Wno-deprecated-declarations -Wno-sign-compare -Wno-unused-result)
+    set(_clang_only -Wno-mismatched-tags -Wno-inconsistent-missing-override -Wno-braced-scalar-init)
+    set(_msvc /wd4244 /wd4267 /wd4477)
+    target_compile_options(${target} PRIVATE
+        "$<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:${_common}>"
+        "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:${_common}>"
+        "$<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:${_common};${_clang_only}>"
+        "$<$<COMPILE_LANG_AND_ID:C,MSVC>:${_msvc}>"
+        "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:${_msvc}>"
+    )
+endfunction()
+
+foreach(_vendored libultraship ZAPDLib ZAPD libgfxd OTRExporter prism)
+    ship_quiet_vendored_warnings(${_vendored})
+endforeach()
+
 add_subdirectory(mm)
 
 set_property(TARGET 2ship PROPERTY APPIMAGE_DESKTOP_FILE_TERMINAL YES)
